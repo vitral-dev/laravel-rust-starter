@@ -164,4 +164,4 @@ if [ "$host" = true ]; then
   fi
 fi
 
-say "done. Next: docker compose up --build (the first run compiles the Vitral engine)"
+say "done. Next: docker compose up --build (the first run pulls the Vitral engine image)"

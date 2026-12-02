@@ -13,5 +13,5 @@ This repository includes third-party code under the MIT License:
 - scenes/vitral.d.ts holds the Vitral scene type declarations, from the same repository, under the
   same MIT License.
 
-The Vitral engine is not included. docker-compose.yml builds it from its public repository.
+The Vitral engine is not included. docker-compose.yml pulls the published image ghcr.io/vitral-dev/vitral, pinned by digest.
 Dependencies installed by Cargo and npm keep their own licenses.

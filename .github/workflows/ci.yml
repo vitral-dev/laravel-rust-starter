@@ -16,8 +16,11 @@ jobs:
     e2e:
         name: Compose smoke test
         runs-on: ubuntu-latest
-        # The engine image is compiled from source (no published image yet).
-        timeout-minutes: 90
+        # The engine is pulled as a published image; only the app image is built.
+        timeout-minutes: 20
+        permissions:
+            contents: read
+            packages: read
         steps:
             - uses: actions/checkout@v4
 
@@ -25,13 +28,21 @@ jobs:
               id: buildx
               uses: docker/setup-buildx-action@v3
 
-            # Exposes the cache service to Buildx, for the `type=gha` layer cache below.
+            # The engine package may still be private. Harmless once it is public.
+            - name: Log in to ghcr.io
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            # Exposes the cache service to Buildx, for the app's `type=gha` layer cache.
             - uses: crazy-max/ghaction-github-runtime@v3
 
             - name: Bootstrap secrets and the guest identity
               run: scripts/bootstrap.sh
 
-            - name: Build and start the stack
+            - name: Build the app, pull the engine and start the stack
               env:
                   BUILDX_BUILDER: ${{ steps.buildx.outputs.name }}
               run: docker compose -f docker-compose.yml -f .github/docker-compose.ci.yml up --build -d

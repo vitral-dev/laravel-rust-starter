@@ -1,12 +1,6 @@
-# CI only: a GitHub Actions layer cache for the two images we build, so an unchanged engine is not
-# recompiled on every run. Cache errors are ignored: a miss only makes the build slower.
+# CI only: a GitHub Actions layer cache for the app image (the engine is a pulled image). Cache
+# errors are ignored: a miss only makes the build slower.
 services:
-  vitral:
-    build:
-      cache_from:
-        - type=gha,scope=vitral-engine
-      cache_to:
-        - type=gha,mode=max,scope=vitral-engine,ignore-error=true
   app:
     build:
       cache_from:

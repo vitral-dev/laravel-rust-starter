@@ -29,9 +29,11 @@ docker compose up --build
 
 Then open <http://127.0.0.1:8000> in two windows and post a message.
 
-**The first run is slow.** No published Vitral image exists yet, so Compose builds the engine from
-its public repository (`VITRAL_ENGINE_GIT` in `.env`). On a laptop that can take 10–30 minutes, and
-longer in CI. Later runs reuse the Docker build cache.
+`docker compose up --build` builds the app image and pulls the Vitral engine image; it does not
+compile the engine. The engine image (`ghcr.io/vitral-dev/vitral`, version 0.1.0) is pinned by digest
+in `docker-compose.yml`. It is **linux/amd64 only**: on Apple Silicon / arm64, Docker runs it under
+emulation, which may be slow or unreliable. The first run also compiles the app, which takes a few
+minutes; later runs reuse the Docker build cache.
 
 What `scripts/bootstrap.sh` does (safe to re-run; it never overwrites a secret):
 
@@ -91,7 +93,7 @@ server key never reaches the browser: Laravel uses it server side only.
 
 - **Laravel for Rust is beta** (pre-1.0, and its APIs may change). This starter is not classic
   Laravel (PHP).
-- Vitral has no published engine image yet, so the engine is built from source.
+- The engine runs from the published Vitral image 0.1.0, pinned by digest (linux/amd64 only).
 - This is an independent community starter. It is not affiliated with or endorsed by Laravel
   Holdings Inc.
 
