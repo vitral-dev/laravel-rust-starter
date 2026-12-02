@@ -1,0 +1,121 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    # The whole stack in Docker Compose, checked from the outside with scripts/smoke.sh.
+    e2e:
+        name: Compose smoke test
+        runs-on: ubuntu-latest
+        # The engine image is compiled from source (no published image yet).
+        timeout-minutes: 90
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Docker Buildx
+              id: buildx
+              uses: docker/setup-buildx-action@v3
+
+            # Exposes the cache service to Buildx, for the `type=gha` layer cache below.
+            - uses: crazy-max/ghaction-github-runtime@v3
+
+            - name: Bootstrap secrets and the guest identity
+              run: scripts/bootstrap.sh
+
+            - name: Build and start the stack
+              env:
+                  BUILDX_BUILDER: ${{ steps.buildx.outputs.name }}
+              run: docker compose -f docker-compose.yml -f .github/docker-compose.ci.yml up --build -d
+
+            - name: Smoke test
+              run: scripts/smoke.sh
+
+            - name: Service status and logs
+              if: failure()
+              run: |
+                  docker compose ps -a
+                  docker compose logs --no-color --tail 200
+
+            - name: Stop the stack
+              if: always()
+              run: docker compose down -v
+
+    # A quick check of the app alone, without the engine: Rust tests against Postgres, the frontend,
+    # and the scenes' types.
+    app:
+        name: App (Rust + frontend)
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        defaults:
+            run:
+                working-directory: app
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            # Override .cargo/config.toml's shared build-dir so rust-cache can find the artifacts.
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+            APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: app
+                  cache-on-failure: true
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: app/package-lock.json
+
+            - name: Check formatting
+              run: cargo fmt --check
+
+            - name: Lint
+              run: cargo clippy --all-targets -- -D warnings
+
+            - name: Install frontend dependencies
+              run: npm ci
+
+            # The Inertia test checks that resources/js/pages/Board.tsx exists; assets are not needed.
+            - name: Test
+              run: cargo test
+
+            - name: Typecheck, lint and format the frontend
+              run: |
+                  npm run types:check
+                  npm run check
+
+            - name: Typecheck the scenes
+              run: npx tsc -p ../scenes/tsconfig.json
+
+            - name: Build assets
+              run: npm run build

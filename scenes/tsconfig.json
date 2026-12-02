@@ -1,0 +1,13 @@
+{
+    // Editor and CI type check only: the engine loads the .ts files itself and ignores this file.
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022"],
+        "strict": true,
+        "noImplicitAny": false,
+        "noEmit": true,
+        "skipLibCheck": false,
+        "types": []
+    },
+    "include": ["*.ts"]
+}

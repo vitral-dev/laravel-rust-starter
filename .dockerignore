@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+.vitral-dev
+.scratch
+app/.env
+app/.env.*
+!app/.env.example
+app/node_modules
+app/target
+app/public/build
+app/public/hot
+app/storage/logs/*
+**/node_modules
+**/target

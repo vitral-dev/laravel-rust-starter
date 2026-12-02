@@ -1,0 +1,17 @@
+Laravel Rust + Vitral starter
+Copyright (c) 2026 Jorge Diaz. Licensed under the MIT License (see LICENSE).
+
+This repository includes third-party code under the MIT License:
+
+- app/ is based on the official Laravel for Rust application skeleton (`laravel new --rust`).
+  Copyright (c) Laravel Holdings Inc. MIT License: app/LICENSE.md.
+
+- vendor/vitral-client/ is the Vitral TypeScript client (`@vitral-dev/client`), from
+  https://github.com/vitral-dev/vitral. MIT License: vendor/vitral-client/LICENSE and
+  vendor/vitral-client/auth/LICENSE.
+
+- scenes/vitral.d.ts holds the Vitral scene type declarations, from the same repository, under the
+  same MIT License.
+
+The Vitral engine is not included. docker-compose.yml builds it from its public repository.
+Dependencies installed by Cargo and npm keep their own licenses.

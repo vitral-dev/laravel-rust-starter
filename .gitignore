@@ -1,0 +1,24 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+app/.env
+app/.env.*
+!app/.env.example
+
+# Local guest identity (private JWK) and the generated engine auth config
+.vitral-dev/
+scenes/auth.config.json
+dev-identity.json
+*.jwk
+*.jwk.json
+
+# Builds and dependencies
+node_modules
+target
+app/target
+app/public/build
+app/public/hot
+
+# Engine sources, if you clone them locally
+.vitral-engine/
