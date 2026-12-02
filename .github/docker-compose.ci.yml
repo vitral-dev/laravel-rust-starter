@@ -1,0 +1,9 @@
+# CI only: a GitHub Actions layer cache for the app image (the engine is a pulled image). Cache
+# errors are ignored: a miss only makes the build slower.
+services:
+  app:
+    build:
+      cache_from:
+        - type=gha,scope=laravel-app
+      cache_to:
+        - type=gha,mode=max,scope=laravel-app,ignore-error=true
